@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Utsovie Game</title>
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: pink;
+    }
+
+    .slide {
+        width: 100vw;
+        height: 100vh;
+        background: pink;
+        border: 24px solid white;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        position: relative;
+    }
+
+    .border-lines {
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        right: 8px;
+        bottom: 8px;
+        border: 2px solid white;
+        pointer-events: none;
+    }
+
+    .title {
+        font-family: 'Copperplate Gothic Bold', serif;
+        font-size: 36px;
+        color: black;
+    }
+
+    .subtext {
+        font-family: 'Bookman Old Style', serif;
+        font-size: 24px;
+        color: black;
+        margin-top: 10px;
+    }
+
+    .next-btn {
+        margin-top: 20px;
+        padding: 10px 20px;
+        font-size: 20px;
+        border: none;
+        cursor: pointer;
+        border-radius: 10px;
+    }
+
+    #gameSection {
+        display: none;
+        width: 100vw;
+        height: 100vh;
+        background: pink;
+        border: 24px solid white;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        position: relative;
+    }
+
+    .board {
+        display: grid;
+        grid-template-columns: repeat(3, 100px);
+        grid-template-rows: repeat(3, 100px);
+        gap: 5px;
+        margin-top: 20px;
+    }
+
+    .cell {
+        width: 100px;
+        height: 100px;
+        background: white;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 50px;
+        cursor: pointer;
+    }
+
+    /* Winning Screen */
+    #winScreen {
+        display: none;
+        width: 100vw;
+        height: 100vh;
+        background: pink;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .bubble {
+        position: absolute;
+        width: 40px;
+        height: 40px;
+        color: white;
+        font-size: 40px;
+        animation: float 6s infinite linear;
+    }
+
+    @keyframes float {
+        from { transform: translateY(100vh); }
+        to { transform: translateY(-100px); }
+    }
+
+    .win-text {
+        position: absolute;
+        top: 40%;
+        width: 100%;
+        text-align: center;
+        font-family: 'Engravers MT', serif;
+        color: black;
+        font-size: 36px;
+    }
+
+    .heart-next {
+        position: absolute;
+        top: 60%;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 30px;
+        padding: 10px 20px;
+        background: white;
+        border-radius: 10px;
+        cursor: pointer;
+    }
+
+    /* Letter Screen */
+    #letterScreen {
+        display: none;
+        width: 100vw;
+        height: 100vh;
+        background: pink;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .letter-box {
+        width: 70%;
+        padding: 20px;
+        border: 3px solid black;
+        background: pink;
+        font-family: 'Lucida Calligraphy', cursive;
+        font-size: 24px;
+        color: black;
+    }
+</style>
+</head>
+<body>
+
+<div class="slide" id="firstSlide">
+    <div class="border-lines"></div>
+    <div class="title">Hellow Utsovie</div>
+    <div class="subtext">i made a game for youuu &lt;3</div>
+    <button class="next-btn" onclick="nextSlide()">Next</button>
+</div>
+
+<div id="gameSection">
+    <div class="border-lines"></div>
+    <h1 style="font-family: 'Copperplate Gothic Bold'; color:black;">Tic Tac Toe</h1>
+    <div class="board" id="board"></div>
+</div>
+
+<div id="winScreen">
+    <div class="win-text">WOHO YOU WON MERA DIL! &lt;3</div>
+    <div class="heart-next" onclick="openLetter()">&lt;3</div>
+</div>
+
+<div id="letterScreen">
+    <div class="letter-box">
+        main bohot berozgar hu plus merko meri coding skills ka flex karna tha aur merko itna aata bhi nhi BUT I TRIED, and its the thought that matters &lt;3.<br><br>
+        meko bohot mehnat lagi but I DID ITTT I HOPE YOU LIKEE ITTT! I LOB YOUUUUUUUU
+    </div>
+</div>
+
+<script>
+function nextSlide() {
+    document.getElementById("firstSlide").style.display = "none";
+    document.getElementById("gameSection").style.display = "flex";
+    setupBoard();
+}
+
+let board = ["", "", "", "", "", "", "", "", ""];
+let player = "★";
+let ai = "❤";
+let gameOver = false;
+
+function setupBoard() {
+    let boardDiv = document.getElementById("board");
+    boardDiv.innerHTML = "";
+
+    board.forEach((val, index) => {
+        let cell = document.createElement("div");
+        cell.classList.add("cell");
+        cell.dataset.index = index;
+        cell.onclick = () => playerMove(index);
+        cell.innerHTML = val;
+        boardDiv.appendChild(cell);
+    });
+}
+
+function checkWin(symbol) {
+    let wins = [
+        [0,1,2], [3,4,5], [6,7,8],
+        [0,3,6], [1,4,7], [2,5,8],
+        [0,4,8], [2,4,6]
+    ];
+    return wins.some(pattern => pattern.every(i => board[i] === symbol));
+}
+
+function playerMove(index) {
+    if (board[index] !== "" || gameOver) return;
+    board[index] = player;
+    setupBoard();
+
+    if (checkWin(player)) {
+        gameOver = true;
+        setTimeout(showWinScreen, 500);
+        return;
+    }
+
+    setTimeout(aiMove, 300);
+}
+
+function aiMove() {
+    let empty = board.map((v, i) => v === "" ? i : null).filter(v => v !== null);
+    if (empty.length === 0) return;
+    let move = empty[Math.floor(Math.random() * empty.length)];
+    board[move] = ai;
+    setupBoard();
+}
+
+function showWinScreen() {
+    document.getElementById("gameSection").style.display = "none";
+    let win = document.getElementById("winScreen");
+    win.style.display = "block";
+    spawnBubbles();
+}
+
+function spawnBubbles() {
+    for (let i = 0; i < 30; i++) {
+        let b = document.createElement("div");
+        b.className = "bubble";
+        b.innerHTML = "❤";
+        b.style.left = Math.random() * 100 + "vw";
+        b.style.animationDuration = 3 + Math.random()*4 + "s";
+        document.getElementById("winScreen").appendChild(b);
+    }
+}
+
+function openLetter() {
+    document.getElementById("winScreen").style.display = "none";
+    document.getElementById("letterScreen").style.display = "flex";
+}
+</script>
+
+</body>
+</html>
